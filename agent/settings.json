@@ -1,5 +1,5 @@
 {
-  "lastChangelogVersion": "0.82.0",
+  "lastChangelogVersion": "0.82.1",
   "packages": [
     "./extensions/native-module-abi-guard.js",
     "npm:pi-updater",
@@ -17,9 +17,7 @@
       "extensions": [
         "+extensions/usage-tracker.ts"
       ],
-      "skills": [
-        "+skills/usage-analytics/SKILL.md"
-      ]
+      "skills": []
     },
     {
       "source": "./packages/pi-interactive-subagents"
@@ -34,7 +32,10 @@
     "npm:@howaboua/pi-auto-trees",
     "./extensions/branch-summary-model.ts",
     "npm:@juicesharp/rpiv-todo",
-    "npm:pi-lens",
+    {
+      "source": "npm:pi-lens",
+      "skills": []
+    },
     "npm:pi-hermes-memory",
     "npm:@upstash/context7-pi",
     "npm:@sting8k/pi-vcc",
@@ -42,7 +43,7 @@
   ],
   "defaultThinkingLevel": "medium",
   "defaultProvider": "openai-codex",
-  "defaultModel": "gpt-5.6-luna",
+  "defaultModel": "gpt-5.6-sol",
   "treeFilterMode": "no-tools",
   "steeringMode": "all",
   "terminal": {
