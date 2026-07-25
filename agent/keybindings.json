@@ -1,5 +1,5 @@
 {
-  "app.model.cycleForward": [],
+  "app.model.cycleForward": ["ctrl+p"],
   "app.models.toggleProvider": [],
   "app.session.togglePath": []
 }
