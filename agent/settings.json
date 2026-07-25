@@ -36,9 +36,9 @@
     "npm:@juicesharp/rpiv-todo",
     "npm:pi-lens",
     "npm:pi-hermes-memory",
-    "npm:@narumitw/pi-goal",
     "npm:@upstash/context7-pi",
-    "npm:@sting8k/pi-vcc"
+    "npm:@sting8k/pi-vcc",
+    "npm:@diegopetrucci/pi-context-inspector"
   ],
   "defaultThinkingLevel": "medium",
   "defaultProvider": "openai-codex",
