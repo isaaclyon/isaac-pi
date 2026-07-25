@@ -9,7 +9,7 @@ export function buildProductionizeFailurePrompt(state: Pick<ProductionizeState, 
 		return [
 			"Productionize failed.",
 			state.status,
-			"Fix the issue in this same session, then call `productionize_run` once after the fix is in place.",
+			"Fix the issue in this same session.",
 			"Do not use side agents, patch import/export, hidden autofix, or autonomous retry loops.",
 		]
 			.filter(Boolean)
@@ -17,19 +17,13 @@ export function buildProductionizeFailurePrompt(state: Pick<ProductionizeState, 
 	}
 
 	return [
-		"Productionize failed. Fix the issue in this same session, then call `productionize_run` once after the fix is in place.",
+		"Productionize failed. Fix the issue in this same session.",
 		"Do not use side agents, patch import/export, hidden autofix, or autonomous retry loops.",
 		state.status ? `Run status: ${state.status}` : undefined,
 		formatFailureDetails(failure),
 	]
 		.filter(Boolean)
 		.join("\n\n");
-}
-
-export function buildProductionizeCompletionMessage(state: Pick<ProductionizeState, "outcome" | "status" | "failure">): string {
-	if (state.outcome === "succeeded" || state.outcome === "cancelled") return state.status;
-	if (state.outcome !== "failed") return `Productionize run status: ${state.status}`;
-	return buildProductionizeFailurePrompt(state);
 }
 
 function formatFailureDetails(failure: CommandFailure): string {

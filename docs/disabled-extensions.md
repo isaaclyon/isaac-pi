@@ -86,3 +86,11 @@ This file records extensions that were removed or disabled so they can be recall
 - Disabled: 2026-07-11
 - Reason: Disabled on request while retaining the local package for possible later re-enablement.
 - Config note: The package remains in `agent/settings.json` with an empty `extensions` list.
+
+## pi-goal
+
+- Package: `npm:@narumitw/pi-goal`
+- Removed: 2026-07-25
+- Reason: Removed on request.
+- Reinstall command: `pi install npm:@narumitw/pi-goal`
+- Config note: `agent/pi-goal.json` is deleted.
