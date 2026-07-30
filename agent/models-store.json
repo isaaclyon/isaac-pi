@@ -1209,8 +1209,8 @@
         }
       }
     ],
-    "checkedAt": 1785011336298,
-    "lastModified": 1784920532000
+    "checkedAt": 1785349617963,
+    "lastModified": 1785329979000
   },
   "openai-codex": {
     "models": [
@@ -1457,8 +1457,8 @@
         }
       }
     ],
-    "checkedAt": 1785011061717,
-    "lastModified": 1784920533000
+    "checkedAt": 1785434596448,
+    "lastModified": 1785416007000
   },
   "groq": {
     "models": [
@@ -1633,8 +1633,8 @@
         }
       }
     ],
-    "checkedAt": 1785011061713,
-    "lastModified": 1784920520000
+    "checkedAt": 1785433742785,
+    "lastModified": 1785329967000
   },
   "anthropic": {
     "models": [
