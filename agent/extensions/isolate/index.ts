@@ -15,6 +15,7 @@ const MAX_AUTOMATIC_INTEGRATION_ATTEMPTS = 3;
 const DRIVER_REGISTRY_KEY = Symbol.for("pi-isolate.active-driver-tokens.v1");
 type SwitchOptions = NonNullable<Parameters<ExtensionCommandContext["switchSession"]>[1]>;
 type ReplacementContext = Parameters<NonNullable<SwitchOptions["withSession"]>>[0];
+type QueuedCommandOptions = { deliverAs?: "steer" | "followUp"; executeCommand?: boolean };
 interface SessionManagerModule {
 	SessionManager: {
 		forkFrom(sourceSessionFile: string, targetCwd: string): { getSessionFile(): string | undefined };
@@ -71,6 +72,16 @@ const defaultDependencies: IsolationDependencies = {
 	now: () => new Date(),
 	terminateProcess: () => process.exit(1),
 };
+
+function queueExtensionCommand(pi: ExtensionAPI, command: string): void {
+	// Pi's normal sendUserMessage path intentionally skips slash-command handling.
+	// The worktree handoff is a command, not an LLM prompt, so use the opt-in core
+	// path that executes it with a command context after the current turn settles.
+	(pi.sendUserMessage as unknown as (content: string, options?: QueuedCommandOptions) => void)(command, {
+		deliverAs: "followUp",
+		executeCommand: true,
+	});
+}
 
 export default function isolateExtension(pi: ExtensionAPI, dependencies: IsolationDependencies = defaultDependencies): void {
 	const activeDriverTokens = processDriverRegistry();
@@ -564,10 +575,11 @@ export default function isolateExtension(pi: ExtensionAPI, dependencies: Isolati
 					details: { status: "task_required" },
 				};
 			}
-			pi.sendUserMessage(`/worktree-start ${task}`, { deliverAs: "followUp" });
+			queueExtensionCommand(pi, `/worktree-start ${task}`);
 			return {
 				content: [{ type: "text" as const, text: "Queued the task to start in a managed worktree after this turn settles." }],
 				details: { status: "start_queued" },
+				terminate: true,
 			};
 		},
 	});
@@ -601,7 +613,7 @@ export default function isolateExtension(pi: ExtensionAPI, dependencies: Isolati
 				return { latest, hasAutomaticDriver: Boolean(latest.driverToken && activeDriverTokens.has(latest.driverToken)) };
 			});
 			const { latest, hasAutomaticDriver } = transition;
-			if (!hasAutomaticDriver) pi.sendUserMessage("/worktree-finish", { deliverAs: "followUp" });
+			if (!hasAutomaticDriver) queueExtensionCommand(pi, "/worktree-finish");
 			return {
 				content: [{
 					type: "text" as const,

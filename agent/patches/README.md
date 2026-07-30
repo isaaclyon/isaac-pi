@@ -18,3 +18,10 @@ the original dist files are backed up under `/tmp/pi-core-dist-backup`.
 records the successful summarizer model(s) in the compaction details while
 logging them as `[LCM] Compaction summarizer: ...`. It is already applied to
 the installed `pi-lcm` package.
+
+`pi-core-extension-command-queue.patch` (for Pi `0.83.0`) lets follow-up
+`sendUserMessage()` calls execute registered slash commands with a command
+context instead of feeding them back to the LLM. It also exposes the explicit
+`executeCommand: true` opt-in used by the managed worktree extension. Ordinary
+extension-injected messages remain LLM prompts.
+Apply it to the matching Pi source checkout before rebuilding Pi.
