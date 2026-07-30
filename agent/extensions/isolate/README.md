@@ -13,13 +13,14 @@ current Pi conversation with it.
 ```
 
 Pi can call `worktree_start` when the user asks in natural language to begin the
-current task on a worktree. The tool queues `/worktree-start` after the current
-turn settles.
+current task on a worktree. The tool queues `/worktree-start` for command
+execution after the current turn settles; it must not be sent back to the LLM as
+a second natural-language request.
 
 The worktree agent receives `worktree_finish`. When the initial handoff driver
 is still active, calling the tool automatically starts integration after the
-turn settles. After a restart, the tool queues `/worktree-finish` as a follow-up
-command instead.
+turn settles. After a restart, the tool queues `/worktree-finish` for direct
+command execution instead of exposing it as another model prompt.
 
 ## Invariant
 

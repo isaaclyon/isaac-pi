@@ -17,7 +17,7 @@ test("creates a worktree session and sends the isolated task with a unique job t
 	assert.equal(harness.state?.phase, "active");
 });
 
-test("start tool lets the current turn persist before running the queued worktree command", async () => {
+test("start tool queues a command handoff instead of another LLM prompt", async () => {
 	const harness = createHarness();
 	isolateExtension(harness.api as any, harness.dependencies as any);
 
@@ -31,9 +31,9 @@ test("start tool lets the current turn persist before running the queued worktre
 
 	assert.deepEqual(harness.calls.queuedUserMessages, [{
 		message: "/worktree-start Implement the feature",
-		options: { deliverAs: "followUp" },
+		options: { deliverAs: "followUp", executeCommand: true },
 	}]);
-	assert.equal(result.terminate, undefined);
+	assert.equal(result.terminate, true);
 });
 
 test("initial manifest write failure clears the source pointer before returning", async () => {
@@ -77,7 +77,7 @@ test("the terminating finish tool signals the active driver, which integrates, r
 	assert.equal(harness.calls.finishResult?.terminate, true);
 });
 
-test("finish tool in a recovered session queues the explicit finish command", async () => {
+test("finish tool in a recovered session queues command execution", async () => {
 	const harness = createHarness();
 	isolateExtension(harness.api as any, harness.dependencies as any);
 	harness.state = harness.activeState();
@@ -88,7 +88,7 @@ test("finish tool in a recovered session queues the explicit finish command", as
 	assert.equal(harness.state?.phase, "finish_requested");
 	assert.deepEqual(harness.calls.queuedUserMessages, [{
 		message: "/worktree-finish",
-		options: { deliverAs: "followUp" },
+		options: { deliverAs: "followUp", executeCommand: true },
 	}]);
 	assert.match(result.content[0].text, /queued/i);
 });

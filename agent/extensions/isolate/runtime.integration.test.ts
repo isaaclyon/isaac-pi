@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { execFile, spawn } from "node:child_process";
-import { access, mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
+import { access, mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import test from "node:test";
@@ -91,6 +91,50 @@ test("print mode exits before another extension slash command can mutate the sou
 
 		assert.equal(exitCode, 1);
 		await assert.rejects(() => access(mutationPath), /ENOENT/);
+	} finally {
+		await rm(fixture, { recursive: true, force: true });
+	}
+});
+
+test("extension follow-up slash commands execute once instead of returning to the model", { timeout: 15_000 }, async () => {
+	const fixture = await mkdtemp(join(tmpdir(), "pi-extension-command-queue-"));
+	try {
+		const markerPath = join(fixture, "events.log");
+		const extensionPath = join(fixture, "queue.ts");
+		await writeFile(extensionPath, [
+			'import { appendFileSync } from "node:fs";',
+			"export default function (pi: any) {",
+			`  const marker = ${JSON.stringify(markerPath)};`,
+			'  pi.registerCommand("probe", { description: "probe", handler: async () => appendFileSync(marker, "probe\\n") });',
+			'  pi.registerCommand("trigger", { description: "trigger", handler: async () => {',
+			'    appendFileSync(marker, "trigger\\n");',
+			'    pi.sendUserMessage("/probe", { deliverAs: "followUp" });',
+			'    await new Promise((resolve) => setTimeout(resolve, 250));',
+			"  }});",
+			'  pi.on("input", async (event: any) => appendFileSync(marker, `input:${event.text}\\n`));',
+			"}",
+		].join("\n"));
+
+		const exitCode = await new Promise<number | null>((resolveExit, rejectExit) => {
+			const child = spawn("pi", [
+				"--print",
+				"--no-session",
+				"--no-extensions",
+				"--no-tools",
+				"--no-context-files",
+				"--no-skills",
+				"--no-prompt-templates",
+				"-e",
+				extensionPath,
+				"/trigger",
+			], { stdio: "ignore" });
+			child.once("error", rejectExit);
+			child.once("exit", resolveExit);
+		});
+
+		assert.equal(exitCode, 0);
+		assert.equal(await access(markerPath).then(() => true, () => false), true);
+		assert.equal(await readFile(markerPath, "utf8"), "trigger\nprobe\n");
 	} finally {
 		await rm(fixture, { recursive: true, force: true });
 	}

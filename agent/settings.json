@@ -38,10 +38,9 @@
     },
     "npm:pi-hermes-memory",
     "npm:@upstash/context7-pi",
-    "npm:@sting8k/pi-vcc",
     "npm:@diegopetrucci/pi-context-inspector"
   ],
-  "defaultThinkingLevel": "high",
+  "defaultThinkingLevel": "xhigh",
   "defaultProvider": "openai-codex",
   "defaultModel": "gpt-5.6-luna",
   "treeFilterMode": "no-tools",

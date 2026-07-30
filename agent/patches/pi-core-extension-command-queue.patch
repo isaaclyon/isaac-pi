@@ -1,0 +1,69 @@
+diff --git a/packages/coding-agent/src/core/agent-session.ts b/packages/coding-agent/src/core/agent-session.ts
+index 312404d..fb4ecdf 100644
+--- a/packages/coding-agent/src/core/agent-session.ts
++++ b/packages/coding-agent/src/core/agent-session.ts
+@@ -1468,10 +1468,11 @@ export class AgentSession {
+ 	 *
+ 	 * @param content User message content (string or content array)
+ 	 * @param options.deliverAs Delivery mode when streaming: "steer" or "followUp"
++	 * @param options.executeCommand Execute a registered slash command instead of sending a prompt
+ 	 */
+ 	async sendUserMessage(
+ 		content: string | (TextContent | ImageContent)[],
+-		options?: { deliverAs?: "steer" | "followUp" },
++		options?: { deliverAs?: "steer" | "followUp"; executeCommand?: boolean },
+ 	): Promise<void> {
+ 		// Normalize content to text string + optional images
+ 		let text: string;
+@@ -1493,9 +1494,14 @@ export class AgentSession {
+ 			if (images.length === 0) images = undefined;
+ 		}
+ 
+-		// Use prompt() with expandPromptTemplates: false to skip command handling and template expansion
++		const commandName = text.startsWith("/") ? text.slice(1).split(/\s+/, 1)[0] : "";
++		const isRegisteredCommand = commandName.length > 0 && this._extensionRunner.getCommand(commandName) !== undefined;
++		const executeCommand = options?.executeCommand === true
++			|| (options?.deliverAs === "followUp" && isRegisteredCommand);
++
++		// Keep ordinary extension messages out of command/template handling unless explicitly requested.
+ 		await this.prompt(text, {
+-			expandPromptTemplates: false,
++			expandPromptTemplates: executeCommand,
+ 			streamingBehavior: options?.deliverAs,
+ 			images,
+ 			source: "extension",
+diff --git a/packages/coding-agent/src/core/extensions/types.ts b/packages/coding-agent/src/core/extensions/types.ts
+index b607c7f..6994608 100644
+--- a/packages/coding-agent/src/core/extensions/types.ts
++++ b/packages/coding-agent/src/core/extensions/types.ts
+@@ -399,7 +399,7 @@ export interface ReplacedSessionContext extends ExtensionCommandContext {
+ 
+ 	sendUserMessage(
+ 		content: string | (TextContent | ImageContent)[],
+-		options?: { deliverAs?: "steer" | "followUp" },
++		options?: { deliverAs?: "steer" | "followUp"; executeCommand?: boolean },
+ 	): Promise<void>;
+ }
+ 
+@@ -1291,10 +1291,11 @@ export interface ExtensionAPI {
+ 	/**
+ 	 * Send a user message to the agent. Always triggers a turn.
+ 	 * When the agent is streaming, use deliverAs to specify how to queue the message.
++	 * Set executeCommand to run a registered slash command instead of sending it to the LLM.
+ 	 */
+ 	sendUserMessage(
+ 		content: string | (TextContent | ImageContent)[],
+-		options?: { deliverAs?: "steer" | "followUp" },
++		options?: { deliverAs?: "steer" | "followUp"; executeCommand?: boolean },
+ 	): void;
+ 
+ 	/** Append a custom entry to the session for state persistence (not sent to LLM). */
+@@ -1537,7 +1538,7 @@ export type SendMessageHandler = <T = unknown>(
+ 
+ export type SendUserMessageHandler = (
+ 	content: string | (TextContent | ImageContent)[],
+-	options?: { deliverAs?: "steer" | "followUp" },
++	options?: { deliverAs?: "steer" | "followUp"; executeCommand?: boolean },
+ ) => void;
+ 
+ export type AppendEntryHandler = <T = unknown>(customType: string, data?: T) => void;
