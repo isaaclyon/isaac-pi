@@ -40,7 +40,7 @@
     "npm:@upstash/context7-pi",
     "npm:@diegopetrucci/pi-context-inspector"
   ],
-  "defaultThinkingLevel": "xhigh",
+  "defaultThinkingLevel": "max",
   "defaultProvider": "openai-codex",
   "defaultModel": "gpt-5.6-luna",
   "treeFilterMode": "no-tools",

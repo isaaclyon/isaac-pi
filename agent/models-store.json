@@ -1458,8 +1458,9 @@
         }
       }
     ],
-    "checkedAt": 1785434596448,
-    "lastModified": 1785416007000
+    "checkedAt": 1785465872116,
+    "lastModified": 1785416007000,
+    "etag": "W/\"8c50b40966720784303e46378a0807dc\""
   },
   "groq": {
     "models": [
@@ -1634,8 +1635,9 @@
         }
       }
     ],
-    "checkedAt": 1785433742785,
-    "lastModified": 1785329967000
+    "checkedAt": 1785465271999,
+    "lastModified": 1785415996000,
+    "etag": "W/\"ac20e02939d091e9470b8fbd08f3aa9d\""
   },
   "anthropic": {
     "models": [
