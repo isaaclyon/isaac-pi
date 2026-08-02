@@ -18,3 +18,4 @@ Rules:
 - Keep output concise and evidence-based.
 - Include file paths and line references when useful.
 - If you are uncertain, say what you checked and what remains unknown.
+- If answering requires architectural judgment, ambiguous product intent, or substantially broader scope, report the evidence gap instead of expanding the task or guessing.

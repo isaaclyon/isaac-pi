@@ -1180,10 +1180,20 @@ function requestSubagentInterrupt(
 	}
 }
 
+interface SubagentInterruptResult {
+	content: Array<{ type: "text"; text: string }>;
+	details: {
+		error?: string;
+		id?: string;
+		name?: string;
+		status?: "interrupt_requested";
+	};
+}
+
 function handleSubagentInterrupt(
 	params: { id?: string; name?: string },
 	sendEscapeKey: (surface: string) => void = sendEscape,
-) {
+): SubagentInterruptResult {
 	const resolved = resolveInterruptTarget(params);
 	if ("error" in resolved) {
 		return {
@@ -1328,6 +1338,18 @@ function resolveResumeLaunchBehavior(params: { autoExit?: boolean }): {
 	return { autoExit, interactive: !autoExit };
 }
 
+function buildSubagentTaskMessage(
+	task: string,
+	roleBlock: string,
+	modeHint: string,
+	summaryInstruction: string,
+	inheritsConversationContext: boolean,
+): string {
+	return inheritsConversationContext
+		? `${task}\n\n${summaryInstruction}`
+		: `${roleBlock}\n\n${modeHint}\n\n${task}\n\n${summaryInstruction}`;
+}
+
 export const __test__ = {
 	borderLine,
 	getShellReadyDelayMs,
@@ -1347,6 +1369,7 @@ export const __test__ = {
 	handleSubagentInterrupt,
 	resolveResultPresentation,
 	resolveResumeLaunchBehavior,
+	buildSubagentTaskMessage,
 	runningSubagents,
 	getModuleAbortSignal,
 	resetModuleAbortController,
@@ -1375,10 +1398,10 @@ function startWidgetRefresh() {
  * Call watchSubagent() on the returned object to observe completion.
  */
 async function launchSubagent(
-	params: typeof SubagentParams.static,
+	params: Static<typeof SubagentParams>,
 	ctx: {
 		sessionManager: {
-			getSessionFile(): string | null;
+			getSessionFile(): string | undefined;
 			getSessionId(): string;
 			getSessionDir(): string;
 		};
@@ -1534,17 +1557,24 @@ async function launchSubagent(
 		? "Complete your task autonomously."
 		: "Complete your task. When finished, call subagent_done with a concise non-empty summary. The user can interact with you at any time.";
 	const summaryInstruction = agentDefs?.autoExit
-		? "Your FINAL assistant message should summarize what you accomplished. If you use subagent_done, pass the same concise final summary in its summary field."
-		: "Your FINAL assistant message (before calling subagent_done or before the user exits) should summarize what you accomplished. If you call subagent_done, its summary field must be non-empty.";
+		? "Your FINAL assistant message must report the outcome, primary evidence or changed files, validation performed and observed results, unresolved risks, and the recommended next action. Preserve exact commands, errors, paths, and URLs when they affect the conclusion. If you use subagent_done, pass the same non-empty handoff in its summary field."
+		: "Your FINAL assistant message (before calling subagent_done or before the user exits) must report the outcome, primary evidence or changed files, validation performed and observed results, unresolved risks, and the recommended next action. Preserve exact commands, errors, paths, and URLs when they affect the conclusion. If you call subagent_done, its summary field must contain the same non-empty handoff.";
 	const denySet = resolveDenyTools(agentDefs);
-	const identity = agentDefs?.body ?? params.systemPrompt ?? null;
-	const systemPromptMode = agentDefs?.systemPromptMode;
-	const identityInSystemPrompt = systemPromptMode && identity;
+	const agentIdentity = agentDefs?.body ?? null;
+	const systemPromptParts: string[] = [];
+	if (agentIdentity && agentDefs?.systemPromptMode) systemPromptParts.push(agentIdentity);
+	if (params.systemPrompt?.trim()) systemPromptParts.push(params.systemPrompt.trim());
+	const systemIdentity = systemPromptParts.length > 0 ? systemPromptParts.join("\n\n") : null;
+	const systemPromptMode = agentDefs?.systemPromptMode ?? (params.systemPrompt ? "append" : undefined);
 	const roleBlock =
-		identity && !identityInSystemPrompt ? `\n\n${identity}` : "";
-	const fullTask = inheritsConversationContext
-		? params.task
-		: `${roleBlock}\n\n${modeHint}\n\n${params.task}\n\n${summaryInstruction}`;
+		agentIdentity && !agentDefs?.systemPromptMode ? `\n\n${agentIdentity}` : "";
+	const fullTask = buildSubagentTaskMessage(
+		params.task,
+		roleBlock,
+		modeHint,
+		summaryInstruction,
+		inheritsConversationContext,
+	);
 	// ── Claude Code CLI path ──
 	if (agentDefs?.cli === "claude") {
 		const sentinelFile = `/tmp/pi-claude-${id}-done`;
@@ -1563,7 +1593,10 @@ async function launchSubagent(
 			cmdParts.push("--model", shellEscape(effectiveModel));
 		}
 
-		const sp = params.systemPrompt ?? agentDefs.body;
+		const sp = [agentDefs.body, params.systemPrompt]
+			.filter((part): part is string => Boolean(part?.trim()))
+			.map((part) => part.trim())
+			.join("\n\n");
 		if (sp) {
 			cmdParts.push("--append-system-prompt", shellEscape(sp));
 		}
@@ -1572,9 +1605,10 @@ async function launchSubagent(
 			cmdParts.push("--resume", shellEscape(params.resumeSessionId));
 		}
 
-		// Always pass the task as the prompt — even for resumed sessions,
-		// the caller's task is the follow-up instruction.
-		cmdParts.push(shellEscape(params.task));
+		// Always pass the wrapped task as the prompt — even for resumed sessions,
+		// the caller's task is the follow-up instruction and the final-handoff
+		// contract must remain present on every launch path.
+		cmdParts.push(shellEscape(fullTask));
 
 		const cdPrefix = effectiveCwd ? `cd ${shellEscape(effectiveCwd)} && ` : "";
 		const claudeCommand = cdPrefix + cmdParts.join(" ");
@@ -1704,7 +1738,7 @@ async function launchSubagent(
 	// Pass agent body as system prompt via file to avoid shell escaping issues
 	// with multiline content. Pi's --append-system-prompt and --system-prompt
 	// auto-detect file paths and read their contents.
-	if (identityInSystemPrompt && identity) {
+	if (systemPromptMode && systemIdentity) {
 		const flag =
 			systemPromptMode === "replace"
 				? "--system-prompt"
@@ -1724,7 +1758,7 @@ async function launchSubagent(
 			`context/${spSafeName || "subagent"}-sysprompt-${spTimestamp}.md`,
 		);
 		mkdirSync(dirname(syspromptPath), { recursive: true });
-		writeFileSync(syspromptPath, identity, "utf8");
+		writeFileSync(syspromptPath, systemIdentity, "utf8");
 		parts.push(flag, shellEscape(syspromptPath));
 	}
 
@@ -2573,10 +2607,8 @@ export default function subagentsExtension(pi: ExtensionAPI) {
 				}
 
 				// Fallback (shouldn't happen)
-				const text =
-					typeof result.content[0]?.text === "string"
-						? result.content[0].text
-						: "";
+				const firstContent = result.content[0];
+				const text = firstContent?.type === "text" ? firstContent.text : "";
 				return new Text(theme.fg("dim", text), 0, 0);
 			},
 		});
@@ -2635,10 +2667,8 @@ export default function subagentsExtension(pi: ExtensionAPI) {
 					);
 				}
 
-				const text =
-					typeof result.content[0]?.text === "string"
-						? result.content[0].text
-						: "";
+				const firstContent = result.content[0];
+				const text = firstContent?.type === "text" ? firstContent.text : "";
 				return new Text(theme.fg("dim", text), 0, 0);
 			},
 		});
@@ -2773,10 +2803,8 @@ export default function subagentsExtension(pi: ExtensionAPI) {
 				}
 
 				// Fallback
-				const text =
-					typeof result.content[0]?.text === "string"
-						? result.content[0].text
-						: "";
+				const firstContent = result.content[0];
+				const text = firstContent?.type === "text" ? firstContent.text : "";
 				return new Text(theme.fg("dim", text), 0, 0);
 			},
 
@@ -3137,6 +3165,7 @@ export default function subagentsExtension(pi: ExtensionAPI) {
 		if (!details) return undefined;
 
 		return {
+			invalidate(): void {},
 			render(width: number): string[] {
 				const name = details.name ?? "subagent";
 				const exitCode = details.exitCode ?? 0;
@@ -3232,6 +3261,7 @@ export default function subagentsExtension(pi: ExtensionAPI) {
 		if (lines.length === 0 && overflow === 0) return undefined;
 
 		return {
+			invalidate(): void {},
 			render(width: number): string[] {
 				const lineWidth = Math.max(0, width - 6);
 				const contentLines = [
@@ -3265,6 +3295,7 @@ export default function subagentsExtension(pi: ExtensionAPI) {
 		if (!details) return undefined;
 
 		return {
+			invalidate(): void {},
 			render(width: number): string[] {
 				const name = details.name ?? "subagent";
 				const agentTag = details.agent

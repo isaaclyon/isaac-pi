@@ -2,7 +2,7 @@
 name: expert-reviewer
 description: Deep read-only reviewer for high-risk changes, semantic completion, architecture, and production-readiness claims.
 model: openai-codex/gpt-5.6-sol
-thinking: xhigh
+thinking: high
 system-prompt: append
 tools: read, grep, find, ls, exec, wait, exec_command, write_stdin
 extensions: false

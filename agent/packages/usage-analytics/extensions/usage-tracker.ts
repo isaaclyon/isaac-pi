@@ -1,7 +1,7 @@
 import type { ExtensionAPI, ToolInfo } from "@earendil-works/pi-coding-agent";
 import { realpathSync } from "node:fs";
 import { homedir } from "node:os";
-import { isAbsolute, join, resolve } from "node:path";
+import { isAbsolute, join, relative, resolve } from "node:path";
 import {
   getUsageAnalyticsDbPath,
   isSqliteCorruptionError,
@@ -71,13 +71,18 @@ function readPathFromArgs(args: unknown) {
   return typeof path === 'string' ? path : null;
 }
 
+function isInsideOrEqual(path: string, root: string) {
+  const relation = relative(root, resolve(path));
+  return relation === '' || (!relation.startsWith('..') && !isAbsolute(relation));
+}
+
 export default function usageTracker(pi: ExtensionAPI) {
   const pendingExecutions = new Map<string, PendingToolExecution>();
   const repoRootCache = new Map<string, string | null>();
   const piRepoRoot = getPiRepoRoot();
   let toolsByName = new Map<string, ToolInfo>();
   let skillsByPath = new Map<string, SkillFileLoad>();
-  let db = null;
+  let db: ReturnType<typeof openUsageAnalyticsDb> | null = null;
   let collectionDisabled = false;
 
   function logDbError(error: unknown) {
@@ -108,7 +113,7 @@ export default function usageTracker(pi: ExtensionAPI) {
     }
   }
 
-  function safelyRecord(write: (db: NonNullable<typeof db>) => void) {
+  function safelyRecord(write: (db: ReturnType<typeof openUsageAnalyticsDb>) => void) {
     if (collectionDisabled) return;
 
     const currentDb = getDb();
@@ -127,7 +132,8 @@ export default function usageTracker(pi: ExtensionAPI) {
 
   function getRepoRoot(cwd: string) {
     if (!repoRootCache.has(cwd)) {
-      repoRootCache.set(cwd, resolveRepoRootFromPath(cwd));
+      const gitRoot = resolveRepoRootFromPath(cwd);
+      repoRootCache.set(cwd, gitRoot ?? (isInsideOrEqual(cwd, piRepoRoot) ? piRepoRoot : null));
     }
     return repoRootCache.get(cwd) ?? null;
   }

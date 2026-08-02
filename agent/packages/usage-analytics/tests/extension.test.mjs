@@ -4,6 +4,7 @@ import { closeSync, existsSync, mkdirSync, mkdtempSync, openSync, realpathSync, 
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { openUsageAnalyticsDb, recordToolExecution } from '../src/db.mjs';
+import { getPiRepoRoot } from '../src/repo.mjs';
 import usageTracker from '../extensions/usage-tracker.ts';
 
 function corruptDatabasePage(dbPath, pageNumber, pageSize) {
@@ -65,7 +66,7 @@ test('usage tracker defers tool lookup until runtime is ready', async () => {
   runtimeReady = true;
   await assert.doesNotReject(async () => {
     await pi.handlers.get('session_start')({}, {
-      cwd: process.cwd(),
+      cwd: getPiRepoRoot(),
       sessionManager: { getSessionFile: () => '/tmp/session.jsonl' },
     });
   });
@@ -115,7 +116,7 @@ test('usage tracker records raw input and tool provenance', async () => {
   usageTracker(pi);
 
   const ctx = {
-    cwd: process.cwd(),
+    cwd: getPiRepoRoot(),
     sessionManager: { getSessionFile: () => '/tmp/session.jsonl' },
   };
 
@@ -163,7 +164,7 @@ test('usage tracker records successful reads of registered skill files', async (
   usageTracker(pi);
 
   const ctx = {
-    cwd: process.cwd(),
+    cwd: getPiRepoRoot(),
     sessionManager: { getSessionFile: () => '/tmp/session.jsonl' },
   };
 
@@ -212,7 +213,7 @@ test('usage tracker ignores failed or unregistered skill file reads', async () =
   usageTracker(pi);
 
   const ctx = {
-    cwd: process.cwd(),
+    cwd: getPiRepoRoot(),
     sessionManager: { getSessionFile: () => '/tmp/session.jsonl' },
   };
 
@@ -250,7 +251,7 @@ test('usage tracker disables collection after a corrupt database error', async (
     usageTracker(pi);
 
     const ctx = {
-      cwd: process.cwd(),
+      cwd: getPiRepoRoot(),
       sessionManager: { getSessionFile: () => '/tmp/session.jsonl' },
     };
 
@@ -275,7 +276,7 @@ test('usage tracker disables collection after quick_check detects corruption', a
   try {
     recordToolExecution(db, {
       ts: new Date().toISOString(),
-      cwd: process.cwd(),
+      cwd: getPiRepoRoot(),
       toolCallId: 'tool-1',
       toolName: 'demo_tool',
       toolSource: 'extension',
@@ -305,7 +306,7 @@ test('usage tracker disables collection after quick_check detects corruption', a
     usageTracker(pi);
 
     const ctx = {
-      cwd: process.cwd(),
+      cwd: getPiRepoRoot(),
       sessionManager: { getSessionFile: () => '/tmp/session.jsonl' },
     };
 

@@ -50,15 +50,18 @@ function simulateRouting(
 	systemPromptMode: "append" | "replace" | undefined,
 	paramSystemPrompt: string | undefined,
 ) {
-	const identity = agentBody ?? paramSystemPrompt ?? null;
-	const identityInSystemPrompt = systemPromptMode && identity;
+	const systemPromptParts: string[] = [];
+	if (agentBody && systemPromptMode) systemPromptParts.push(agentBody);
+	if (paramSystemPrompt?.trim()) systemPromptParts.push(paramSystemPrompt.trim());
+	const systemIdentity = systemPromptParts.length > 0 ? systemPromptParts.join("\n\n") : null;
+	const effectiveSystemPromptMode = systemPromptMode ?? (paramSystemPrompt ? "append" : undefined);
 	const roleBlock =
-		identity && !identityInSystemPrompt ? `\n\n${identity}` : "";
+		agentBody && !systemPromptMode ? `\n\n${agentBody}` : "";
 
 	let cliFlag: string | null = null;
-	if (identityInSystemPrompt && identity) {
+	if (effectiveSystemPromptMode && systemIdentity) {
 		cliFlag =
-			systemPromptMode === "replace"
+			effectiveSystemPromptMode === "replace"
 				? "--system-prompt"
 				: "--append-system-prompt";
 	}
@@ -66,7 +69,7 @@ function simulateRouting(
 	return {
 		roleBlock,
 		cliFlag,
-		identityInSystemPrompt: !!identityInSystemPrompt,
+		systemIdentity,
 	};
 }
 
@@ -166,6 +169,24 @@ assert(
 	"mode + param systemPrompt: uses CLI flag",
 );
 assert(s6.roleBlock === "", "mode + param systemPrompt: roleBlock empty");
+
+const s7 = simulateRouting("Agent identity", "append", "Per-spawn constraints");
+assert(
+	s7.systemIdentity === "Agent identity\n\nPer-spawn constraints",
+	"named agent composes its identity with per-spawn systemPrompt",
+);
+assert(s7.cliFlag === "--append-system-prompt", "composed prompt uses agent append mode");
+
+const s8 = simulateRouting("Task-level identity", undefined, "Per-spawn constraints");
+assert(
+	s8.roleBlock === "\n\nTask-level identity",
+	"agent body without a mode remains in the task message",
+);
+assert(
+	s8.systemIdentity === "Per-spawn constraints",
+	"per-spawn systemPrompt is still routed to the system prompt",
+);
+assert(s8.cliFlag === "--append-system-prompt", "bare per-spawn prompt defaults to append mode");
 
 // --- Test 3: End-to-end with temp agent files ---
 console.log("\n🧪 End-to-end with temp agent files");
