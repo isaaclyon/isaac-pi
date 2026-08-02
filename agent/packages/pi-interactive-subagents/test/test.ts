@@ -1161,6 +1161,29 @@ describe("subagent discovery", () => {
 		);
 	});
 
+	it("keeps the structured final handoff instruction in standalone and fork task messages", () => {
+		const summaryInstruction = "Report outcome, evidence, validation, risks, and next action.";
+		const standalone = testApi.buildSubagentTaskMessage(
+			"Inspect auth",
+			"Scout role",
+			"Complete autonomously",
+			summaryInstruction,
+			false,
+		);
+		assert.match(standalone, /Scout role/u);
+		assert.match(standalone, /Complete autonomously/u);
+		assert.match(standalone, new RegExp(summaryInstruction, "u"));
+
+		const fork = testApi.buildSubagentTaskMessage(
+			"Inspect auth",
+			"Scout role",
+			"Complete autonomously",
+			summaryInstruction,
+			true,
+		);
+		assert.equal(fork, `Inspect auth\n\n${summaryInstruction}`);
+	});
+
 	it("bundled scout/worker/reviewer agents resolve as non-interactive; planner resolves as interactive", () => {
 		for (const name of ["scout", "worker", "reviewer"]) {
 			const defs = testApi.loadAgentDefaults(name);

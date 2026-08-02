@@ -1,1 +1,18 @@
-{}
+{
+  "name": "isaac-pi-agent-config",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "devDependencies": {
+    "@earendil-works/pi-agent-core": "0.83.0",
+    "@earendil-works/pi-ai": "0.83.0",
+    "@earendil-works/pi-coding-agent": "0.83.0",
+    "@earendil-works/pi-tui": "0.83.0",
+    "@juicesharp/rpiv-i18n": "2.3.1",
+    "@types/node": "26.1.2",
+    "typebox": "1.3.10",
+    "typescript": "5.9.3"
+  }
+}

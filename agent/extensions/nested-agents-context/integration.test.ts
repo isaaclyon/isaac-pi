@@ -4,8 +4,11 @@ import { existsSync, mkdirSync, mkdtempSync, realpathSync, writeFileSync } from 
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import type { ModelRegistry } from "@earendil-works/pi-coding-agent";
 
-const DEFAULT_PI_PACKAGE = "/Users/isaaclyon/.local/share/fnm/node-versions/v26.2.0/installation/lib/node_modules/@earendil-works/pi-coding-agent/dist/index.js";
+const DEFAULT_PI_PACKAGE = fileURLToPath(
+	new URL("../../node_modules/@earendil-works/pi-coding-agent/dist/index.js", import.meta.url),
+);
 
 async function loadPiRuntime() {
 	const modulePath = process.env.PI_CODING_AGENT_DIST_INDEX ?? DEFAULT_PI_PACKAGE;
@@ -15,7 +18,15 @@ async function loadPiRuntime() {
 	return import(pathToFileURL(modulePath).href);
 }
 
-async function createRunner({ pi, cwd, extensionPath }) {
+async function createRunner({
+	pi,
+	cwd,
+	extensionPath,
+}: {
+	pi: typeof import("@earendil-works/pi-coding-agent");
+	cwd: string;
+	extensionPath: string;
+}) {
 	const agentDir = join(cwd, ".agent");
 	mkdirSync(agentDir);
 	const extensionsResult = await pi.discoverAndLoadExtensions([extensionPath], cwd, agentDir, pi.createEventBus());
@@ -27,7 +38,7 @@ async function createRunner({ pi, cwd, extensionPath }) {
 		extensionsResult.runtime,
 		cwd,
 		pi.SessionManager.inMemory(cwd),
-		{},
+		{} as ModelRegistry,
 	);
 	runner.setUIContext(undefined, "print");
 	return runner;
@@ -67,10 +78,11 @@ test("live Pi extension runner loads nested context on the next before_agent_sta
 		contextFiles: [{ path: rootAgents, content: "root startup rules" }],
 	});
 
-	assert.equal(typeof afterAccess?.systemPrompt, "string");
-	assert.match(afterAccess.systemPrompt, /<project_context>/);
+	assert.ok(afterAccess?.systemPrompt);
+	const systemPrompt = afterAccess.systemPrompt;
+	assert.match(systemPrompt, /<project_context>/);
 	const realSubAgents = realpathSync.native(subAgents);
-	assert.match(afterAccess.systemPrompt, new RegExp(`<project_instructions path="${realSubAgents.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}">`));
-	assert.match(afterAccess.systemPrompt, /sub live rules/);
-	assert.doesNotMatch(afterAccess.systemPrompt, /root startup rules/);
+	assert.match(systemPrompt, new RegExp(`<project_instructions path="${realSubAgents.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}">`));
+	assert.match(systemPrompt, /sub live rules/);
+	assert.doesNotMatch(systemPrompt, /root startup rules/);
 });

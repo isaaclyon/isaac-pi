@@ -1,0 +1,9 @@
+{
+  "enabled": true,
+  "provider": "openai-codex",
+  "model": "gpt-5.6-sol",
+  "maxUsesPerRun": 25,
+  "maxTokens": 16384,
+  "reasoning": "xhigh",
+  "maxContextMessages": 18
+}

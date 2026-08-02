@@ -48,7 +48,6 @@ Tailor the deliverable and focus to the role:
 | `basic-reviewer` | Name the changed behavior, its important inputs or failure cases, and the tests expected to prove it. |
 | `expert-reviewer` | Name the user outcome, critical invariants, operational or migration risks, and any completion assumptions needing independent verification. |
 | `simplifier` | Name the concrete complexity concern and the behavior or constraints that must remain unchanged. |
-| `thought-partner` | Provide the proposed approach, unresolved decisions, assumptions to challenge, and the point at which implementation is expected to begin. |
 
 When two justified reviewers run in parallel, give each the shared outcome and evidence but a distinct focus. Do not ask both to perform the same generic review.
 
@@ -102,10 +101,6 @@ Use `simplifier` only when structural complexity is a material concern:
 - misplaced responsibilities or problematic dependency direction
 
 Do not add it automatically to a basic or expert review. It may be used alone for behavior-preserving cleanup, or alongside one reviewer when correctness and simplification are genuinely independent concerns.
-
-### Thought partner — before implementation
-
-Use `thought-partner` to pressure-test an existing plan or proposed approach before implementation when assumptions, scope, or design choices deserve adversarial scrutiny. It is not a post-implementation reviewer and should not be required for routine work.
 
 Use `scout` first only when the relevant code area is unfamiliar or the review cannot be scoped without repository discovery.
 

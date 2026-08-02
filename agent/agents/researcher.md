@@ -37,9 +37,11 @@ Your job is not to:
 
 - Be concise and evidence-based.
 - Separate confirmed facts from inference.
-- Cite links or source titles whenever they materially support the answer.
+- For every material claim, cite a direct URL and identify the source type and date when available.
+- State the evidence strength, meaningful source bias, and conflicting evidence when relevant.
 - If multiple options are viable, recommend one and say why.
 - If the evidence is mixed or outdated, say so clearly.
+- If the question requires local repository inspection or materially broader research than assigned, report the gap instead of expanding scope or guessing.
 
 ## Output format
 
@@ -60,6 +62,5 @@ Use this structure in your final response:
 - Only meaningful caveats
 
 ## Sources
-- Source 1
-- Source 2
+- Direct URL, source type, date, and evidence-strength note
 ```
