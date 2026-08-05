@@ -46,6 +46,12 @@ test("agent roles use the configured model and reasoning tiers", () => {
 	assert.equal(expertReviewer.get("thinking"), "high");
 });
 
+test("the hidden legacy reviewer remains safe if loaded by an older runtime", () => {
+	const reviewer = parseFrontmatter("reviewer.md");
+	assert.equal(reviewer.get("disable-model-invocation"), "true");
+	assert.equal(reviewer.get("auto-exit"), "true");
+});
+
 test("advisor uses the vendored extension and xhigh reasoning without lowering its call limit", () => {
 	const settings = JSON.parse(readFileSync(new URL("settings.json", agentDirectory), "utf8"));
 	assert.ok(
