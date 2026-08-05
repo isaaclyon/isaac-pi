@@ -174,7 +174,7 @@ After all todos are complete:
 ```typescript
 subagent({
   name: "Reviewer",
-  agent: "reviewer",
+  agent: "basic-reviewer",
   interactive: false,
   task: "Review the recent changes. Plan: [plan path]",
 });

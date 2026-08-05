@@ -1371,7 +1371,7 @@ describe("subagent discovery", () => {
 		});
 	});
 
-	it("hides disable-model-invocation agents from listings but keeps direct loading", async () => {
+	it("hides disable-model-invocation agents and rejects their invocation", async () => {
 		await withIsolatedAgentEnv(async ({ projectAgentsDir }) => {
 			writeAgentFile(
 				projectAgentsDir,
@@ -1412,6 +1412,10 @@ describe("subagent discovery", () => {
 			assert.equal(loaded.model, "llama-swap/test-hidden");
 			assert.equal(loaded.body, "You are the hidden agent.");
 			assert.equal(loaded.disableModelInvocation, true);
+			assert.throws(
+				() => testApi.assertAgentIsInvocable("hidden-discovery-test-agent", loaded),
+				/disabled for invocation/,
+			);
 		});
 	});
 

@@ -587,6 +587,17 @@ function loadAgentDefaults(agentName: string): AgentDefaults | null {
 	return null;
 }
 
+function assertAgentIsInvocable(
+	agentName: string,
+	agentDefs: AgentDefaults | null,
+): void {
+	if (agentDefs?.disableModelInvocation) {
+		throw new Error(
+			`Agent '${agentName}' is disabled for invocation. Choose a visible agent from subagents_list.`,
+		);
+	}
+}
+
 function formatElapsed(seconds: number): string {
 	if (seconds < 60) return `${seconds}s`;
 	const m = Math.floor(seconds / 60);
@@ -1359,6 +1370,7 @@ export const __test__ = {
 	resolveEffectiveSessionMode,
 	resolveLaunchBehavior,
 	resolveEffectiveInteractive,
+	assertAgentIsInvocable,
 	buildSubagentToolAllowlist,
 	buildPiPromptArgs,
 	formatWidgetRightLabel,
@@ -1423,6 +1435,7 @@ async function launchSubagent(
 	});
 
 	const agentDefs = params.agent ? loadAgentDefaults(params.agent) : null;
+	if (params.agent) assertAgentIsInvocable(params.agent, agentDefs);
 	let effectiveModel = resolveModelPreference(
 		params.model,
 		agentDefs?.model,
@@ -3146,6 +3159,13 @@ export default function subagentsExtension(pi: ExtensionAPI) {
 			if (!defs) {
 				ctx.ui.notify(
 					`Agent "${agentName}" not found in ~/.pi/agent/agents/ or .pi/agents/`,
+					"error",
+				);
+				return;
+			}
+			if (defs.disableModelInvocation) {
+				ctx.ui.notify(
+					`Agent "${agentName}" is disabled for invocation. Choose an agent from /subagents.`,
 					"error",
 				);
 				return;
