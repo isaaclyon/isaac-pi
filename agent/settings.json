@@ -6,7 +6,8 @@
     {
       "source": "git:github.com/tmustier/pi-extensions",
       "extensions": [
-        "tab-status/tab-status.ts"
+        "tab-status/tab-status.ts",
+        "session-recap/index.ts"
       ],
       "skills": []
     },
@@ -42,7 +43,7 @@
       "source": "./packages/pi-advisor"
     }
   ],
-  "defaultThinkingLevel": "medium",
+  "defaultThinkingLevel": "low",
   "defaultProvider": "openai-codex",
   "defaultModel": "gpt-5.6-sol",
   "treeFilterMode": "no-tools",

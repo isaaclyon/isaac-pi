@@ -1,0 +1,28 @@
+{
+  "_meta.notes": "Auto-translated draft. Native-speaker review welcome via PR. TUI symbols (↑/↓, ⚠) and key names (Enter, Esc, Tab, Space, n) are universal CLI conventions and stay untranslated.",
+
+  "sentinel.other": "输入内容。",
+  "sentinel.chat": "讨论这个问题",
+  "sentinel.next": "下一步",
+
+  "submit.label": "提交答案",
+  "submit.cancel": "取消",
+
+  "hint.enter": "按 Enter 选择",
+  "hint.navigate": "↑/↓ 导航",
+  "hint.toggle": "按空格切换",
+  "hint.notes": "按 n 添加备注",
+  "hint.tab": "按 Tab 切换问题",
+  "hint.cancel": "按 Esc 取消",
+
+  "review.heading": "检查你的答案",
+  "review.ready": "准备提交答案了吗？",
+  "review.incomplete": "⚠ 提交前请回答剩余问题：",
+
+  "preview.no_preview": "无可用预览",
+  "preview.notes_affordance": "备注：按 n 添加备注",
+  "timeout.remaining": "剩余时间：{seconds}秒",
+
+  "chat.summary": "用户想讨论这个问题",
+  "notes.header": "备注："
+}
