@@ -35,6 +35,8 @@ agent/npm/
 
 # Roadmap Board shared config vs local state
 .pi/*
+!.pi/skills/
+!.pi/skills/**
 !.pi/roadmap/
 .pi/roadmap/roadmap.sqlite*
 !.pi/roadmap/prompts.json

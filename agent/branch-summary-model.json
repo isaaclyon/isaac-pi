@@ -1,5 +1,5 @@
 {
-  "provider": "groq",
-  "model": "openai/gpt-oss-20b",
-  "thinkingLevel": "low"
+  "provider": "openai-codex",
+  "model": "gpt-5.6-luna",
+  "thinkingLevel": "medium"
 }
