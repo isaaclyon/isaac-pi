@@ -1,5 +1,5 @@
 ---
-name: "deploy"
+name: deploy
 description: "Publish local changes to GitHub and drive the pull request to a usable finish line. Use only when the user explicitly asks to stage, commit, push, open a PR, wrap up work, get a branch ready for merge, or otherwise finish the GitHub PR flow. Includes proactive merge-conflict checks, CI monitoring, failed-check triage, fixes, re-pushes, and final status reporting."
 ---
 
@@ -53,6 +53,23 @@ Act like the user asked for the PR to get all the way to green, not merely to be
    - Check mergeability after the PR exists: `gh pr view --json mergeable,mergeStateStatus,baseRefName,headRefName,url`.
    - Watch checks: `gh pr checks --watch --interval 10`.
    - If checks are pending for a long time, keep monitoring. If the environment supports thread heartbeats or scheduled follow-up, create a temporary heartbeat to continue watching and delete it once the PR is green, merged, or blocked.
+8. Run the Codex review gate before merging. Follow the procedure below even when CI is green.
+
+## Codex review gate
+
+Before merging, inspect the complete PR conversation, inline review comments, and review records for feedback from Codex Code Review. Use the PR number and repository from `gh pr view` and check all three surfaces:
+
+```sh
+gh api --paginate "repos/{owner}/{repo}/issues/{number}/comments?per_page=100"
+gh api --paginate "repos/{owner}/{repo}/pulls/{number}/comments?per_page=100"
+gh api --paginate "repos/{owner}/{repo}/pulls/{number}/reviews?per_page=100"
+```
+
+- Identify Codex feedback by its author attribution; do not assume that a comment from a human or another bot is Codex feedback.
+- Treat every actionable Codex comment as a required change. Inspect the referenced code, implement the fix when it is in scope, reply or otherwise resolve the comment, rerun the relevant local checks, commit, push, and wait for Codex to review the updated PR.
+- Do not merge while any actionable Codex feedback is unresolved. If a comment is ambiguous, out of scope, or cannot be safely addressed, stop and ask the user rather than ignoring it.
+- A clear Codex approval, or an unambiguous thumbs-up signal such as `👍`/`:+1:` from Codex, can serve as the review sign-off when there are no unresolved actionable comments. Do not treat an unrelated thumbs-up from another participant as Codex approval.
+- Re-check for new Codex comments after the final push and immediately before merging; a prior approval does not cover changes pushed afterward.
 
 ## Merge-conflict handling
 
@@ -75,7 +92,7 @@ Act like the user asked for the PR to get all the way to green, not merely to be
 
 ## Merge handling
 
-- Merge only when CI passes and no conflicts appear. Once true, you should merge. 
+- Merge only when CI passes, no conflicts appear, and the Codex review gate has passed. Once all three are true, you should merge.
 - Use the repository's normal merge style when obvious; otherwise prefer the least surprising GitHub default.
 
 ## Final report
