@@ -1,5 +1,6 @@
 {
   "widget": {
-    "showStatusWidget": true
+    "dockDefaultState": "closed",
+    "showStatusWidget": false
   }
 }
