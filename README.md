@@ -11,6 +11,7 @@ This repo intentionally tracks the portable parts of `~/.pi/agent`:
 - `agent/prompts/` — prompt templates
 - `agent/skills/` — local skills
 - `agent/bin/` — local helper binaries used by the setup
+- `pi-lens/config.json` — global pi-lens preferences mirrored to `~/.pi-lens/config.json`
 
 It intentionally excludes secrets and runtime state: `auth.json`, sessions, LCM databases, memory databases, installed package clones, npm caches, and update caches.
 
@@ -20,6 +21,8 @@ Review the files first, then from the repo root:
 
 ```sh
 rsync -a agent/ ~/.pi/agent/
+mkdir -p ~/.pi-lens
+cp pi-lens/config.json ~/.pi-lens/config.json
 ```
 
 Then start Pi. Package installs are driven by `agent/settings.json`; Pi will install missing packages on startup/update.

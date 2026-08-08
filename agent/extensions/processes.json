@@ -1,7 +1,8 @@
 {
   "$schema": "https://unpkg.com/@aliou/pi-processes@0.10.0/schema.json",
   "widget": {
-    "showStatusWidget": true
+    "dockDefaultState": "closed",
+    "showStatusWidget": false
   },
   "version": "0.10.0"
 }
