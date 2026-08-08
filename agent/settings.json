@@ -1,5 +1,5 @@
 {
-  "lastChangelogVersion": "0.83.0",
+  "lastChangelogVersion": "0.84.1",
   "packages": [
     "./extensions/native-module-abi-guard.js",
     "npm:pi-updater",
@@ -40,11 +40,12 @@
     "npm:@diegopetrucci/pi-context-inspector",
     {
       "source": "./packages/pi-advisor"
-    }
+    },
+    "npm:pi-schedule-prompt"
   ],
-  "defaultThinkingLevel": "high",
+  "defaultThinkingLevel": "medium",
   "defaultProvider": "openai-codex",
-  "defaultModel": "gpt-5.6-luna",
+  "defaultModel": "gpt-5.6-sol",
   "treeFilterMode": "no-tools",
   "steeringMode": "all",
   "terminal": {
@@ -56,9 +57,11 @@
     "openai-codex/gpt-5.6-sol"
   ],
   "theme": "dark/dark",
-  "npmCommand": [
-    "/Users/isaaclyon/.pi/agent/bin/pi-npm-current-node"
-  ],
   "defaultProjectTrust": "always",
-  "showCacheMissNotices": false
+  "showCacheMissNotices": false,
+  "editorPaddingX": 1,
+  "outputPad": 1,
+  "tuiMode": "regular",
+  "followUpMode": "one-at-a-time",
+  "fullscreenScrollbar": "hidden"
 }
