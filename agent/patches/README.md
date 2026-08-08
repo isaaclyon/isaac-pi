@@ -21,7 +21,7 @@ the installed `pi-lcm` package.
 
 `pi-core-extension-command-queue.patch` (for Pi `0.83.0`) lets follow-up
 `sendUserMessage()` calls execute registered slash commands with a command
-context instead of feeding them back to the LLM. It also exposes the explicit
-`executeCommand: true` opt-in used by the managed worktree extension. Ordinary
+context instead of feeding them back to the LLM. It also exposes an explicit
+`executeCommand: true` opt-in for extension-injected slash commands. Ordinary
 extension-injected messages remain LLM prompts.
 Apply it to the matching Pi source checkout before rebuilding Pi.
