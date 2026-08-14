@@ -655,6 +655,7 @@
         "compat": {
           "supportsStrictMode": true,
           "supportsOpenAIGrammarTools": true,
+          "supportsAdditionalTools": true,
           "supportsToolSearch": true
         }
       },
@@ -689,6 +690,7 @@
         "compat": {
           "supportsStrictMode": true,
           "supportsOpenAIGrammarTools": true,
+          "supportsAdditionalTools": true,
           "supportsToolSearch": true
         }
       },
@@ -765,6 +767,7 @@
         "compat": {
           "supportsStrictMode": true,
           "supportsOpenAIGrammarTools": true,
+          "supportsAdditionalTools": true,
           "supportsToolSearch": true
         }
       },
@@ -808,6 +811,7 @@
         "compat": {
           "supportsStrictMode": true,
           "supportsOpenAIGrammarTools": true,
+          "supportsAdditionalTools": true,
           "supportsToolSearch": true
         }
       },
@@ -893,6 +897,7 @@
         "compat": {
           "supportsStrictMode": true,
           "supportsOpenAIGrammarTools": true,
+          "supportsAdditionalTools": true,
           "supportsToolSearch": true,
           "supportsExplicitPromptCacheMode": true
         }
@@ -937,6 +942,7 @@
         "compat": {
           "supportsStrictMode": true,
           "supportsOpenAIGrammarTools": true,
+          "supportsAdditionalTools": true,
           "supportsToolSearch": true,
           "supportsExplicitPromptCacheMode": true
         }
@@ -981,6 +987,7 @@
         "compat": {
           "supportsStrictMode": true,
           "supportsOpenAIGrammarTools": true,
+          "supportsAdditionalTools": true,
           "supportsToolSearch": true,
           "supportsExplicitPromptCacheMode": true
         }
@@ -1209,9 +1216,9 @@
         }
       }
     ],
-    "checkedAt": 1786152504813,
-    "lastModified": 1785841807000,
-    "etag": "W/\"f1f6f2e8493b001e6b8e24ca0e98ac6d\""
+    "checkedAt": 1786373209914,
+    "lastModified": 1786365286000,
+    "etag": "W/\"7ac97151d0d133dd97e299dd4cb1662c\""
   },
   "openai-codex": {
     "models": [
@@ -1378,6 +1385,7 @@
         },
         "compat": {
           "supportsOpenAIGrammarTools": true,
+          "supportsAdditionalTools": true,
           "supportsToolSearch": true
         }
       },
@@ -1416,6 +1424,7 @@
         },
         "compat": {
           "supportsOpenAIGrammarTools": true,
+          "supportsAdditionalTools": true,
           "supportsToolSearch": true
         }
       },
@@ -1454,13 +1463,14 @@
         },
         "compat": {
           "supportsOpenAIGrammarTools": true,
+          "supportsAdditionalTools": true,
           "supportsToolSearch": true
         }
       }
     ],
-    "checkedAt": 1786223995981,
-    "lastModified": 1785502727000,
-    "etag": "W/\"400cac2d73673d9fff4c7d0ed22691b0\""
+    "checkedAt": 1786574885377,
+    "lastModified": 1786365287000,
+    "etag": "W/\"7572a78e60b78526600ed2a9b74b579d\""
   },
   "groq": {
     "models": [
